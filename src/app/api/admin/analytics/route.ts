@@ -10,7 +10,6 @@ export async function GET() {
 
   const [
     totalParticipants,
-    susCount,
     ueqCount,
     uatCount,
     susResponses,
@@ -20,10 +19,11 @@ export async function GET() {
     phases,
   ] = await Promise.all([
     prisma.participant.count(),
-    prisma.susResponse.count(),
     prisma.ueqResponse.count(),
     prisma.uatOverallFeedback.count(),
-    prisma.susResponse.findMany({ select: { susScore: true, completedAt: true } }),
+    prisma.susResponse.findMany({
+      select: { susScore: true, completedAt: true, phaseId: true, phase: { select: { phaseNumber: true } } }
+    }),
     prisma.ueqResponse.findMany({
       select: { attractiveness: true, perspicuity: true, efficiency: true, dependability: true, stimulation: true, novelty: true, completedAt: true }
     }),
@@ -32,17 +32,37 @@ export async function GET() {
     prisma.studyPhase.findMany({ orderBy: { phaseNumber: 'asc' } }),
   ])
 
-  // Participants who completed all 3 phases
-  const participants = await prisma.participant.findMany({
-    include: { susResponses: true, ueqResponses: true, uatOverallFeedback: true }
-  })
-  const completedAll = participants.filter(p =>
-    p.susResponses.length > 0 && p.ueqResponses.length > 0 && p.uatOverallFeedback.length > 0
-  ).length
+  const sus1Responses = susResponses.filter(r => r.phase?.phaseNumber === 1 || r.phaseId === 1)
+  const sus4Responses = susResponses.filter(r => r.phase?.phaseNumber === 4 || r.phaseId === 30001)
 
-  const avgSus = susResponses.length > 0
-    ? susResponses.reduce((a, b) => a + b.susScore, 0) / susResponses.length
-    : null
+  const calcSusStats = (rows: typeof susResponses) => {
+    const count = rows.length
+    const avg = count > 0 ? parseFloat((rows.reduce((a, b) => a + b.susScore, 0) / count).toFixed(2)) : null
+    const buckets = [
+      rows.filter(r => r.susScore < 51).length,
+      rows.filter(r => r.susScore >= 51 && r.susScore <= 67.99).length,
+      rows.filter(r => r.susScore >= 68 && r.susScore <= 80.29).length,
+      rows.filter(r => r.susScore >= 80.3).length,
+    ]
+    return { count, avg, buckets }
+  }
+
+  const sus1Stats = calcSusStats(sus1Responses)
+  const sus4Stats = calcSusStats(sus4Responses)
+
+  // Participants who completed all 4 phases (SUS P1, UEQ P2, UAT P3, SUS P4)
+  const participants = await prisma.participant.findMany({
+    include: {
+      susResponses: { select: { phaseId: true, phase: { select: { phaseNumber: true } } } },
+      ueqResponses: { select: { id: true } },
+      uatOverallFeedback: { select: { id: true } },
+    }
+  })
+  const completedAll = participants.filter(p => {
+    const hasS1 = p.susResponses.some(r => r.phase?.phaseNumber === 1 || r.phaseId === 1)
+    const hasS4 = p.susResponses.some(r => r.phase?.phaseNumber === 4 || r.phaseId === 30001)
+    return hasS1 && hasS4 && p.ueqResponses.length > 0 && p.uatOverallFeedback.length > 0
+  }).length
 
   const avgUeq = ueqResponses.length > 0 ? {
     attractiveness: ueqResponses.reduce((a, b) => a + b.attractiveness, 0) / ueqResponses.length,
@@ -79,16 +99,22 @@ export async function GET() {
 
   return NextResponse.json({
     totalParticipants,
-    susCount,
+    susCount: sus1Stats.count,
+    sus1Count: sus1Stats.count,
+    sus4Count: sus4Stats.count,
     ueqCount,
     uatCount,
     completedAll,
-    avgSus: avgSus ? parseFloat(avgSus.toFixed(2)) : null,
+    avgSus: sus1Stats.avg,
+    avgSus1: sus1Stats.avg,
+    avgSus4: sus4Stats.avg,
     avgUeq,
     avgUatAcceptance: avgUatAcceptance ? parseFloat(avgUatAcceptance.toFixed(2)) : null,
     uatSuccessRate: uatSuccessRate ? parseFloat(uatSuccessRate.toFixed(2)) : null,
     phases: mappedPhases,
-    susDistribution: susResponses.map(r => r.susScore),
+    susDistribution: sus1Stats.buckets,
+    sus1Distribution: sus1Stats.buckets,
+    sus4Distribution: sus4Stats.buckets,
     ueqResponses,
   })
 }

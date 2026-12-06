@@ -7,10 +7,14 @@ import { IconUsers, IconClipboard, IconBarChart, IconCheck, IconArrowRight, Icon
 interface AnalyticsData {
   totalParticipants: number
   susCount: number
+  sus1Count?: number
+  sus4Count?: number
   ueqCount: number
   uatCount: number
   completedAll: number
   avgSus: number | null
+  avgSus1?: number | null
+  avgSus4?: number | null
   avgUeq: any
   avgUatAcceptance: number | null
   uatSuccessRate: number | null
@@ -120,7 +124,7 @@ export default function AdminDashboard() {
 
         <div className="metric-card">
           <div className="metric-label">Respon SUS (P1)</div>
-          <div className="metric-value">{data?.susCount ?? 0}</div>
+          <div className="metric-value">{data?.sus1Count ?? data?.susCount ?? 0}</div>
           <div style={{ fontSize: '0.75rem', color: 'var(--slate-400)' }}>Website Existing</div>
         </div>
 
@@ -137,7 +141,13 @@ export default function AdminDashboard() {
         </div>
 
         <div className="metric-card">
-          <div className="metric-label">Selesai 3 Tahap</div>
+          <div className="metric-label">Respon SUS (P4)</div>
+          <div className="metric-value">{data?.sus4Count ?? 0}</div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--slate-400)' }}>Website Baru (UCD)</div>
+        </div>
+
+        <div className="metric-card">
+          <div className="metric-label">Selesai 4 Tahap</div>
           <div className="metric-value" style={{ color: 'var(--success)' }}>{data?.completedAll ?? 0}</div>
           <div style={{ fontSize: '0.75rem', color: 'var(--slate-400)' }}>Lengkap longitudinal</div>
         </div>

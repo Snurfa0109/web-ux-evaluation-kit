@@ -63,7 +63,7 @@ export default function PesertaAdminPage() {
     const matchSearch = p.name.toLowerCase().includes(search.toLowerCase()) ||
                         p.participantCode.toLowerCase().includes(search.toLowerCase())
     if (!matchSearch) return false
-    const isComplete = (p.hasSusFase1 || p.hasSus) && p.hasUeq && p.hasUat && (p.hasSusFase4 || p.hasSus)
+    const isComplete = Boolean(p.hasSusFase1) && p.hasUeq && p.hasUat && Boolean(p.hasSusFase4)
     switch (filter) {
       case 'complete': return isComplete
       case 'partial': return !isComplete
@@ -81,7 +81,7 @@ export default function PesertaAdminPage() {
     </div>
   )
 
-  const completeCount = participants.filter(p => (p.hasSusFase1 || p.hasSus) && p.hasUeq && p.hasUat && (p.hasSusFase4 || p.hasSus)).length
+  const completeCount = participants.filter(p => Boolean(p.hasSusFase1) && p.hasUeq && p.hasUat && Boolean(p.hasSusFase4)).length
 
   return (
     <div className="admin-content fade-in">
@@ -158,7 +158,7 @@ export default function PesertaAdminPage() {
                     )}
                   </td>
                   <td style={{ textAlign: 'center' }}>
-                    {(p.hasSusFase1 || p.hasSus) ? <span style={{ color: 'var(--success)' }}><IconCheck size={16} /></span> : <span style={{ color: 'var(--slate-300)' }}>—</span>}
+                    {p.hasSusFase1 ? <span style={{ color: 'var(--success)' }}><IconCheck size={16} /></span> : <span style={{ color: 'var(--slate-300)' }}>—</span>}
                   </td>
                   <td style={{ textAlign: 'center' }}>
                     {p.hasUeq ? <span style={{ color: 'var(--success)' }}><IconCheck size={16} /></span> : <span style={{ color: 'var(--slate-300)' }}>—</span>}
@@ -167,7 +167,7 @@ export default function PesertaAdminPage() {
                     {p.hasUat ? <span style={{ color: 'var(--success)' }}><IconCheck size={16} /></span> : <span style={{ color: 'var(--slate-300)' }}>—</span>}
                   </td>
                   <td style={{ textAlign: 'center' }}>
-                    {(p.hasSusFase4 || p.hasSus) ? <span style={{ color: 'var(--success)' }}><IconCheck size={16} /></span> : <span style={{ color: 'var(--slate-300)' }}>—</span>}
+                    {p.hasSusFase4 ? <span style={{ color: 'var(--success)' }}><IconCheck size={16} /></span> : <span style={{ color: 'var(--slate-300)' }}>—</span>}
                   </td>
                   <td style={{ textAlign: 'center', fontWeight: 600, color: 'var(--slate-600)' }}>
                     {p.susFase1?.susScore !== undefined && p.susFase1?.susScore !== null
@@ -177,7 +177,7 @@ export default function PesertaAdminPage() {
                   <td style={{ textAlign: 'center', fontWeight: 700, color: '#166534' }}>
                     {p.susFase4?.susScore !== undefined && p.susFase4?.susScore !== null
                       ? p.susFase4.susScore.toFixed(1)
-                      : (p.susScore !== null ? p.susScore.toFixed(1) : <span style={{ color: 'var(--slate-300)', fontWeight: 400 }}>—</span>)}
+                      : <span style={{ color: 'var(--slate-300)', fontWeight: 400 }}>—</span>}
                   </td>
                   <td style={{ textAlign: 'center', fontWeight: 700, color: p.uatSuccessRate !== null ? 'var(--success)' : 'inherit' }}>
                     {p.uatSuccessRate !== null ? `${p.uatSuccessRate.toFixed(0)}%` : <span style={{ color: 'var(--slate-300)', fontWeight: 400 }}>—</span>}

@@ -55,7 +55,7 @@ export async function GET() {
     const hasUat = !!uatFeedback
 
     let overallStatus = 'Belum Mulai'
-    if (hasSus && hasUeq && hasUat) overallStatus = 'Selesai'
+    if (susFase1 && ueq && uatFeedback && susFase4) overallStatus = 'Selesai'
     else if (hasSus || hasUeq || hasUat) overallStatus = 'Sebagian'
 
     const formatSusDetails = (item: any) => item ? {
